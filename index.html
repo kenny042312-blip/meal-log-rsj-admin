@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rugby School Japan — Meal Log Admin</title>
+  <link rel="icon" type="image/png" href="./assets/rsj-logo-horizontal-full-colour.png" />
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .admin-gate {
+      max-width: 420px;
+      margin: 64px auto;
+      background-color: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 32px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .admin-gate-logo {
+      height: 40px;
+      width: auto;
+      margin-bottom: 20px;
+    }
+
+    .admin-gate h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.15;
+    }
+
+    .admin-gate p {
+      margin: 0 0 20px;
+      color: var(--text-secondary);
+      font-size: 17px;
+    }
+
+    .admin-gate-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .admin-gate-form input {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--surface);
+      font-size: 16px;
+      color: var(--text-primary);
+    }
+
+    .admin-comments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .admin-comment-card {
+      display: grid;
+      grid-template-columns: 88px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+      background-color: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .admin-comment-thumb {
+      width: 88px;
+      height: 66px;
+      border-radius: 8px;
+      object-fit: cover;
+      background-color: var(--raised);
+      display: block;
+    }
+
+    .admin-comment-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .admin-comment-meal {
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--text-primary);
+    }
+
+    .admin-comment-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 8px;
+    }
+
+    .admin-comment-body {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      word-break: break-word;
+    }
+
+    .admin-meal-group {
+      background-color: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .admin-meal-group-head {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .admin-meal-group-head h3 {
+      margin: 0 0 4px;
+      font-size: 21px;
+    }
+
+    .admin-meal-group-comments {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .admin-link-btn {
+      text-decoration: none;
+    }
+
+    @media (max-width: 640px) {
+      .admin-comment-card {
+        grid-template-columns: 1fr;
+      }
+
+      .admin-comment-thumb {
+        width: 100%;
+        height: 160px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <img
+          src="./assets/rsj-logo-horizontal-full-colour.png"
+          alt="Rugby School Japan"
+          class="rsj-header-logo"
+        />
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-title">Admin comments</span>
+      </div>
+
+      <div class="header-actions">
+        <span class="status-link" aria-live="polite">
+          <span class="status-dot" id="syncDot" aria-hidden="true"></span>
+          <span id="syncStatusText">Connecting</span>
+        </span>
+
+        <a href="https://kenny042312-blip.github.io/meal-log-rsj/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-nav admin-link-btn">Student site</a>
+
+        <button type="button" id="lockAdminBtn" class="btn btn-secondary btn-nav hidden">Lock</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Passcode Gate -->
+  <section id="adminGate" class="container">
+    <div class="admin-gate">
+      <img
+        src="./assets/rsj-logo-horizontal-full-colour.png"
+        alt="Rugby School Japan"
+        class="admin-gate-logo"
+      />
+      <h1>Admin access</h1>
+      <p>Enter the admin passcode to view all student comments across every meal.</p>
+      <form id="adminLoginForm" class="admin-gate-form" novalidate>
+        <label class="sr-only" for="adminPasscodeInput">Admin passcode</label>
+        <input type="password" id="adminPasscodeInput" placeholder="Passcode" autocomplete="current-password" required />
+        <div id="adminLoginAlert" class="alert-banner hidden" role="alert"></div>
+        <button type="submit" class="btn btn-primary btn-full">Unlock</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Admin Dashboard -->
+  <div id="adminDashboard" class="hidden">
+    <section class="rsj-hero" aria-label="Admin overview">
+      <img
+        src="./assets/rsj-logo-central-white.png"
+        alt=""
+        aria-hidden="true"
+        class="hero-watermark"
+      />
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <h1>All student comments</h1>
+          <p class="hero-subhead">Review every comment submitted across breakfast, lunch, and dinner in real time.</p>
+        </div>
+
+        <dl class="stats-row">
+          <div class="stat-item">
+            <dt class="stat-label">Meals logged</dt>
+            <dd class="stat-value" id="adminStatMeals">0</dd>
+          </div>
+          <div class="stat-item">
+            <dt class="stat-label">All comments</dt>
+            <dd class="stat-value" id="adminStatComments">0</dd>
+          </div>
+          <div class="stat-item">
+            <dt class="stat-label">Average rating</dt>
+            <dd class="stat-value" id="adminStatAvg">—</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <main class="container main-content">
+      <section class="controls-bar" aria-label="Filter comments">
+        <div class="meal-tabs" role="tablist" aria-label="View mode">
+          <button type="button" class="tab-btn active" data-view="feed" role="tab" aria-selected="true">All comments</button>
+          <button type="button" class="tab-btn" data-view="grouped" role="tab" aria-selected="false">By meal</button>
+        </div>
+
+        <div class="filter-inputs">
+          <label class="input-with-icon search-wrap">
+            <span class="sr-only">Search comments</span>
+            <svg class="icon input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="adminSearchInput" placeholder="Search comments" />
+          </label>
+
+          <label>
+            <span class="sr-only">Filter by meal type</span>
+            <select id="adminTypeFilter">
+              <option value="all">All meal types</option>
+              <option value="breakfast">Breakfast</option>
+              <option value="lunch">Lunch</option>
+              <option value="dinner">Dinner</option>
+            </select>
+          </label>
+
+          <label>
+            <span class="sr-only">Filter by meal</span>
+            <select id="adminMealFilter">
+              <option value="all">All meals</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section id="adminContent" class="admin-comments-list" aria-label="Student comments list"></section>
+
+      <div id="adminEmptyState" class="empty-state hidden">
+        <h2>No comments found</h2>
+        <p>Comments submitted by students on any meal will appear here automatically.</p>
+      </div>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="./assets/rsj-logo-horizontal-full-colour.png" alt="Rugby School Japan" class="footer-logo" />
+        <span>Rugby School Japan</span>
+        <span>Admin</span>
+      </div>
+      <span class="footer-meta">Breakfast, Lunch, Dinner</span>
+    </div>
+  </footer>
+
+  <script type="module" src="./admin.js"></script>
+</body>
+</html>
